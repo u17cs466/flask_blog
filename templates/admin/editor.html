@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New post' if mode == 'new' else 'Edit post' }} · {{ blog_name }}{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>{{ 'Write a new post' if mode == 'new' else 'Edit post' }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Title
+      <input type="text" name="title" maxlength="200" value="{{ post['title'] or '' }}" required>
+    </label>
+    <label>Summary <small>(optional, shown on the home page)</small>
+      <input type="text" name="summary" maxlength="300" value="{{ post['summary'] or '' }}">
+    </label>
+    <label>Tags <small>(comma separated, e.g. aws, terraform, docker)</small>
+      <input type="text" name="tags" value="{{ post['tags'] or '' }}">
+    </label>
+    <label>Content <small>(leave a blank line between paragraphs)</small>
+      <textarea name="content" rows="16" required>{{ post['content'] or '' }}</textarea>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="published" value="1" {% if post['published'] %}checked{% endif %}> Publish now (uncheck to save as draft)
+    </label>
+    <div class="form-actions">
+      <button class="btn" type="submit">{{ 'Publish' if mode == 'new' else 'Save changes' }}</button>
+      <a class="btn btn-outline" href="{{ url_for('dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

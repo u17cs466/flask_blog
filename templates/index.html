@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  {% if tag %}
+    <h1>Posts tagged “{{ tag }}”</h1>
+    <p><a href="{{ url_for('index') }}">← All posts</a></p>
+  {% else %}
+    <h1>Notes on DevOps, Cloud & AI</h1>
+    <p>Practical write-ups from real projects: AWS, Terraform, Kubernetes, CI/CD and more.</p>
+  {% endif %}
+  <form class="search" action="{{ url_for('index') }}" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search posts...">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</section>
+
+{% if posts %}
+  <div class="post-list">
+    {% for p in posts %}
+      <article class="card">
+        <h2><a href="{{ url_for('post', slug=p['slug']) }}">{{ p['title'] }}</a></h2>
+        <div class="meta">{{ p['created_at']|nicedate }}</div>
+        <p>{{ p['summary'] or (p['content'][:220] ~ ('…' if p['content']|length > 220 else '')) }}</p>
+        {% if p['tags'] %}
+          <div class="tags">
+            {% for t in p['tags'].split(',') %}<a class="tag" href="{{ url_for('tag', tag=t.strip()) }}">{{ t.strip() }}</a>{% endfor %}
+          </div>
+        {% endif %}
+        <a class="read-more" href="{{ url_for('post', slug=p['slug']) }}">Read more →</a>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    {% if q %}No posts match “{{ q }}”.{% else %}No posts yet.{% endif %}
+    {% if logged_in %}<a href="{{ url_for('new_post') }}">Write your first post</a>.{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

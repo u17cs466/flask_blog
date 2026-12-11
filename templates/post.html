@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ post['title'] }} · {{ blog_name }}{% endblock %}
+{% block content %}
+<article class="post">
+  <p><a href="{{ url_for('index') }}">← All posts</a></p>
+  <h1>{{ post['title'] }}</h1>
+  <div class="meta">
+    {{ post['created_at']|nicedate }}
+    {% if post['updated_at'] != post['created_at'] %} · Updated {{ post['updated_at']|nicedate }}{% endif %}
+    {% if not post['published'] %} · <span class="badge draft">Draft</span>{% endif %}
+  </div>
+  {% if post['tags'] %}
+    <div class="tags">
+      {% for t in post['tags'].split(',') %}<a class="tag" href="{{ url_for('tag', tag=t.strip()) }}">{{ t.strip() }}</a>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="post-body">
+    {% for para in post['content']|paragraphs %}<p>{{ para }}</p>{% endfor %}
+  </div>
+  {% if logged_in %}
+    <p><a class="btn btn-outline" href="{{ url_for('edit_post', post_id=post['id']) }}">Edit this post</a></p>
+  {% endif %}
+</article>
+{% endblock %}
